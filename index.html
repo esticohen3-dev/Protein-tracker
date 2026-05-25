@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>מעקב חלבון</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥩</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Heebo', sans-serif; background: #f2faf6; color: #2c2c2c; min-height: 100vh; }
+  #app { max-width: 420px; margin: 0 auto; padding: 20px 16px; }
+  .header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .header .logo { font-size: 28px; }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; color: #1a9a6f; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid #d8f0e4; box-shadow: 0 1px 4px rgba(26,154,111,0.06); }
+  .card-label { font-size: 13px; color: #999; margin-bottom: 10px; }
+  input[type="number"], input[type="text"] { background: #f0faf5; border: 1px solid #c8ece0; border-radius: 10px; padding: 10px 12px; color: #333; font-size: 15px; outline: none; font-family: 'Heebo', sans-serif; box-sizing: border-box; width: 100%; }
+  input::placeholder { color: #bbb; }
+  .btn-primary { background: linear-gradient(135deg, #2cc98a, #1a9a6f); color: #fff; border: none; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Heebo', sans-serif; white-space: nowrap; }
+  .btn-outline { background: #fff; color: #888; border: 1px solid #c8ece0; border-radius: 10px; padding: 10px 18px; font-size: 14px; cursor: pointer; font-family: 'Heebo', sans-serif; white-space: nowrap; }
+  .btn-icon { background: none; border: none; cursor: pointer; font-size: 16px; padding: 4px; }
+  .btn-delete-entry { background: none; border: none; color: #ccc; cursor: pointer; font-size: 14px; padding: 2px 6px; }
+  .btn-back { background: none; border: none; font-size: 14px; color: #1a9a6f; cursor: pointer; font-family: 'Heebo', sans-serif; font-weight: 500; padding: 0 0 8px; display: block; margin-left: 0; margin-right: auto; text-align: left; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .actions { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .weight-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 14px; padding: 10px 16px; margin-bottom: 10px; border: 1px solid #d8f0e4; box-shadow: 0 1px 4px rgba(26,154,111,0.06); }
+  .weight-label { font-size: 15px; font-weight: 600; color: #444; }
+  .btn-weight-change { background: none; border: 1px solid #c8ece0; border-radius: 8px; padding: 5px 12px; font-size: 13px; color: #1a9a6f; cursor: pointer; font-family: 'Heebo', sans-serif; font-weight: 500; }
+  .goal-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .goal-label { font-size: 13px; color: #999; }
+  .goal-value { font-size: 15px; font-weight: 600; color: #1a9a6f; }
+  .progress-bg { position: relative; height: 14px; background: #e4f5ed; border-radius: 7px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 7px; transition: width 0.4s ease; }
+  .progress-marker { position: absolute; top: 0; width: 2px; height: 100%; background: rgba(0,0,0,0.1); }
+  .total-row { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .total-number { font-size: 28px; font-weight: 700; }
+  .total-sub { font-size: 13px; color: #999; }
+  .log-entry { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e4f5ed; }
+  .log-left { display: flex; flex-direction: column; gap: 2px; }
+  .log-food { font-size: 15px; font-weight: 500; color: #333; }
+  .log-detail { font-size: 12px; color: #aaa; }
+  .log-right { display: flex; align-items: center; gap: 8px; }
+  .log-protein { font-size: 16px; font-weight: 700; color: #1a9a6f; }
+  .food-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .food-chip { background: #f0faf5; border: 1px solid #c8ece0; border-radius: 20px; padding: 6px 14px; font-size: 14px; color: #666; cursor: pointer; font-family: 'Heebo', sans-serif; }
+  .food-chip.active { background: linear-gradient(135deg, #2cc98a, #1a9a6f); border-color: transparent; color: #fff; font-weight: 600; }
+  .food-info { font-size: 13px; color: #999; margin: 0 0 8px; }
+  .calc-preview { font-size: 16px; color: #1a9a6f; font-weight: 600; margin: 4px 0 10px; }
+  .empty-text { font-size: 14px; color: #bbb; }
+  .toggle-wrapper { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 6px 0 4px; }
+  .toggle-label { font-size: 14px; font-weight: 600; transition: color 0.2s; }
+  .toggle-track { width: 48px; height: 26px; border-radius: 13px; background: #c8ece0; cursor: pointer; position: relative; flex-shrink: 0; }
+  .toggle-thumb { width: 22px; height: 22px; border-radius: 11px; background: #1a9a6f; position: absolute; top: 2px; right: 2px; transition: transform 0.25s ease; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+  .history-day { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #e4f5ed; }
+  .history-day:last-child { border-bottom: none; }
+  .history-day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .history-date { font-size: 14px; font-weight: 600; color: #444; }
+  .history-total { font-size: 16px; font-weight: 700; }
+  .history-bar-bg { height: 6px; background: #e4f5ed; border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+  .history-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
+  .history-items { display: flex; flex-wrap: wrap; gap: 4px; }
+  .history-item { font-size: 12px; color: #999; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; z-index: 999; }
+  .modal-box { background: #fff; border-radius: 16px; padding: 24px 20px; max-width: 300px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.15); text-align: center; }
+  .modal-msg { font-size: 15px; color: #333; margin: 0 0 16px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+  .btn-modal-yes { background: #e74c3c; color: #fff; border: none; border-radius: 10px; padding: 9px 20px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Heebo', sans-serif; }
+  .btn-modal-no { background: #e4f5ed; color: #555; border: none; border-radius: 10px; padding: 9px 20px; font-size: 14px; cursor: pointer; font-family: 'Heebo', sans-serif; }
+  .hidden { display: none; }
+  .loading-screen { display: flex; align-items: center; justify-content: center; padding: 60px 0; color: #1a9a6f; font-size: 16px; }
+  .sync-indicator { font-size: 11px; color: #bbb; text-align: center; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <p id="modal-msg" class="modal-msg"></p>
+      <div class="modal-actions">
+        <button class="btn-modal-yes" id="modal-yes">כן, מחק</button>
+        <button class="btn-modal-no" id="modal-no">ביטול</button>
+      </div>
+    </div>
+  </div>
+  <div class="header">
+    <span class="logo">🥩</span>
+    <h1>מעקב חלבון</h1>
+  </div>
+  <div id="view-container"><div class="loading-screen">טוען...</div></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDMUB2wNiCrfKw0BOWSJSbL2qbhHtXy8vk",
+  authDomain: "protein-tracker-d5d16.firebaseapp.com",
+  projectId: "protein-tracker-d5d16",
+  storageBucket: "protein-tracker-d5d16.firebasestorage.app",
+  messagingSenderId: "235933147917",
+  appId: "1:235933147917:web:66a783ca1cbcb444e28644"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Simple user ID from localStorage (no auth needed)
+function getUserId() {
+  let id = localStorage.getItem("pt-user-id");
+  if (!id) { id = "user-" + Math.random().toString(36).slice(2, 10); localStorage.setItem("pt-user-id", id); }
+  return id;
+}
+
+const userId = getUserId();
+const userDoc = () => doc(db, "users", userId);
+
+// State
+let state = { weight: null, foods: {}, log: {}, view: "main", selectedFood: "", searchQuery: "", newFoodUnit: "per100g", editingFood: null };
+
+async function loadFromFirestore() {
+  try {
+    const snap = await getDoc(userDoc());
+    if (snap.exists()) {
+      const d = snap.data();
+      state.weight = d.weight || null;
+      state.foods = d.foods || {};
+      state.log = d.log || {};
+    }
+  } catch (e) { console.error("Load error:", e); }
+}
+
+async function saveToFirestore() {
+  try {
+    await setDoc(userDoc(), { weight: state.weight, foods: state.foods, log: state.log }, { merge: true });
+  } catch (e) { console.error("Save error:", e); }
+}
+
+function save() { saveToFirestore(); }
+
+function todayKey() { return new Date().toISOString().slice(0, 10); }
+function formatDate(d) { return new Date(d + "T00:00:00").toLocaleDateString("he-IL", { weekday: "short", day: "numeric", month: "numeric" }); }
+function getRange() { if (!state.weight) return null; return { min: Math.round(state.weight * 1.6), max: Math.round(state.weight * 2) }; }
+function round1(n) { return Math.round(n * 10) / 10; }
+
+// Modal
+let modalCallback = null;
+document.getElementById("modal-yes").onclick = () => { document.getElementById("modal").classList.add("hidden"); if (modalCallback) modalCallback(); };
+document.getElementById("modal-no").onclick = () => { document.getElementById("modal").classList.add("hidden"); };
+function showConfirm(msg, cb) { document.getElementById("modal-msg").textContent = msg; document.getElementById("modal").classList.remove("hidden"); modalCallback = cb; }
+
+function render() {
+  const c = document.getElementById("view-container");
+  const tk = todayKey();
+  const range = getRange();
+  const entries = state.log[tk] || [];
+  const total = round1(entries.reduce((s, e) => s + e.protein, 0));
+
+  if (!state.weight) {
+    c.innerHTML = `<div class="card"><p class="card-label">הזן את המשקל שלך כדי לחשב יעד יומי</p><div class="row"><input type="number" id="weight-input" placeholder="משקל בק״ג" style="flex:1"><button class="btn-primary" id="set-weight">הגדר יעד</button></div></div>`;
+    document.getElementById("set-weight").onclick = () => { const v = parseFloat(document.getElementById("weight-input").value); if (v) { state.weight = v; save(); render(); } };
+    return;
+  }
+
+  if (state.view === "main") {
+    const pct = range ? Math.min((total / range.max) * 100, 100) : 0;
+    const inRange = range && total >= range.min;
+    const over = range && total > range.max;
+    const barColor = over ? "#e74c3c" : inRange ? "#1a9a6f" : "#5dd4a8";
+    const numColor = over ? "#e74c3c" : inRange ? "#1a9a6f" : "#5dd4a8";
+    const markerLeft = range ? (range.min / range.max) * 100 : 0;
+
+    let logHTML = "";
+    if (entries.length > 0) {
+      logHTML = `<div class="card"><p class="card-label">היום (${formatDate(tk)})</p>` +
+        entries.map((e, i) => `<div class="log-entry"><div class="log-left"><span class="log-food">${e.food}</span><span class="log-detail">${e.amount}${state.foods[e.food]?.unit === "perUnit" ? " יח׳" : "g"} · ${e.time}</span></div><div class="log-right"><span class="log-protein">${e.protein}g</span><button class="btn-delete-entry" data-idx="${i}">✕</button></div></div>`).join("") + `</div>`;
+    }
+
+    c.innerHTML = `
+      <div class="weight-row"><span class="weight-label">⚖️ ${state.weight} ק״ג</span><button class="btn-weight-change" id="go-edit-weight">שנה משקל</button></div>
+      <div class="card">
+        <div class="goal-row"><span class="goal-label">יעד יומי</span><span class="goal-value">${range.min}–${range.max}g</span></div>
+        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%;background:${barColor}"></div><div class="progress-marker" style="left:${markerLeft}%"></div></div>
+        <div class="total-row"><span class="total-number" style="color:${numColor}">${total}g</span><span class="total-sub">מתוך ${range.min}–${range.max}g</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" id="go-add-entry">➕ הוסף מנה</button>
+        <button class="btn-outline" id="go-add-food">🆕 מאכל חדש</button>
+        <button class="btn-outline" id="go-foods">📋 מאכלים</button>
+        <button class="btn-outline" id="go-history">📊 היסטוריה</button>
+      </div>
+      ${logHTML}`;
+
+    document.getElementById("go-edit-weight").onclick = () => { state.view = "editWeight"; render(); };
+    document.getElementById("go-add-entry").onclick = () => { state.view = "addEntry"; state.selectedFood = ""; state.searchQuery = ""; render(); };
+    document.getElementById("go-add-food").onclick = () => { state.view = "addFood"; state.newFoodUnit = "per100g"; render(); };
+    document.getElementById("go-foods").onclick = () => { state.view = "foods"; render(); };
+    document.getElementById("go-history").onclick = () => { state.view = "history"; render(); };
+    c.querySelectorAll(".btn-delete-entry").forEach(btn => {
+      btn.onclick = () => { const idx = parseInt(btn.dataset.idx); const name = entries[idx].food; showConfirm(`למחוק את ${name}?`, () => { state.log[tk] = entries.filter((_, i) => i !== idx); save(); render(); }); };
+    });
+
+  } else if (state.view === "editWeight") {
+    c.innerHTML = `<div class="card"><p class="card-label">עדכן משקל</p><div class="row"><input type="number" id="new-weight" value="${state.weight}" style="flex:1"><button class="btn-primary" id="save-weight">שמור</button><button class="btn-outline" id="cancel-weight">ביטול</button></div></div>`;
+    document.getElementById("save-weight").onclick = () => { const v = parseFloat(document.getElementById("new-weight").value); if (v) { state.weight = v; save(); } state.view = "main"; render(); };
+    document.getElementById("cancel-weight").onclick = () => { state.view = "main"; render(); };
+
+  } else if (state.view === "addFood") {
+    c.innerHTML = `<div class="card"><p class="card-label">הוסף מאכל חדש</p>
+      <input type="text" id="food-name" placeholder="שם המאכל" style="margin-bottom:12px">
+      <div class="toggle-wrapper">
+        <span class="toggle-label" style="color:${state.newFoodUnit === "per100g" ? "#1a9a6f" : "#999"}">ל-100g</span>
+        <div class="toggle-track" id="unit-toggle"><div class="toggle-thumb" style="transform:${state.newFoodUnit === "perUnit" ? "translateX(-24px)" : "translateX(0)"}"></div></div>
+        <span class="toggle-label" style="color:${state.newFoodUnit === "perUnit" ? "#1a9a6f" : "#999"}">ליחידה</span>
+      </div>
+      <input type="number" id="food-protein" placeholder="${state.newFoodUnit === "per100g" ? "גרם חלבון ל-100 גרם" : "גרם חלבון ליחידה"}" style="margin-top:12px">
+      <div style="display:flex;gap:10px;margin-top:16px"><button class="btn-primary" id="save-food">שמור</button><button class="btn-outline" id="cancel-food">ביטול</button></div></div>`;
+    document.getElementById("unit-toggle").onclick = () => { state.newFoodUnit = state.newFoodUnit === "per100g" ? "perUnit" : "per100g"; render(); };
+    document.getElementById("save-food").onclick = () => {
+      const name = document.getElementById("food-name").value.trim();
+      const protein = parseFloat(document.getElementById("food-protein").value);
+      if (!name || !protein) return;
+      state.foods[name] = { proteinPer100g: state.newFoodUnit === "per100g" ? protein : null, proteinPerUnit: state.newFoodUnit === "perUnit" ? protein : null, unit: state.newFoodUnit };
+      save(); state.view = "main"; render();
+    };
+    document.getElementById("cancel-food").onclick = () => { state.view = "main"; render(); };
+
+  } else if (state.view === "addEntry") {
+    const foodKeys = Object.keys(state.foods);
+    const filtered = foodKeys.filter(f => !state.searchQuery || f.toLowerCase().includes(state.searchQuery.toLowerCase()));
+    if (foodKeys.length === 0) {
+      c.innerHTML = `<div class="card"><p class="card-label">הוסף מנה</p><p class="empty-text">אין מאכלים שמורים עדיין</p><button class="btn-primary" id="go-add-food2">הוסף מאכל חדש</button></div>`;
+      document.getElementById("go-add-food2").onclick = () => { state.view = "addFood"; render(); };
+      return;
+    }
+    const sf = state.selectedFood;
+    const food = sf ? state.foods[sf] : null;
+    let detailHTML = "";
+    if (sf && food) {
+      const infoText = food.unit === "per100g" ? `${food.proteinPer100g}g חלבון ל-100g` : `${food.proteinPerUnit}g חלבון ליחידה`;
+      detailHTML = `<div style="margin-top:12px"><p class="food-info">${infoText}</p><input type="number" id="entry-amount" placeholder="${food.unit === "per100g" ? "כמה גרם?" : "כמה יחידות?"}" style="margin-bottom:10px"><p class="calc-preview hidden" id="calc-preview"></p><button class="btn-primary" id="add-entry-btn">הוסף</button></div>`;
+    }
+    c.innerHTML = `<div class="card"><p class="card-label">הוסף מנה</p>
+      <input type="text" id="search-food" placeholder="חפש מאכל..." value="${state.searchQuery}" style="margin-bottom:8px">
+      <div class="food-list">${filtered.map(f => `<button class="food-chip ${f === sf ? "active" : ""}" data-food="${f}">${f}</button>`).join("")}</div>
+      ${detailHTML}
+      <button class="btn-outline" id="back-entry" style="margin-top:12px">חזרה</button></div>`;
+    document.getElementById("search-food").oninput = (e) => { state.searchQuery = e.target.value; render(); };
+    c.querySelectorAll(".food-chip").forEach(btn => { btn.onclick = () => { state.selectedFood = btn.dataset.food; state.searchQuery = ""; render(); }; });
+    document.getElementById("back-entry").onclick = () => { state.view = "main"; render(); };
+    if (sf && food) {
+      const amountInput = document.getElementById("entry-amount");
+      const preview = document.getElementById("calc-preview");
+      amountInput.oninput = () => {
+        const amt = parseFloat(amountInput.value);
+        if (amt) { const p = food.unit === "per100g" ? round1((food.proteinPer100g / 100) * amt) : round1(food.proteinPerUnit * amt); preview.textContent = `= ${p}g חלבון`; preview.classList.remove("hidden"); }
+        else { preview.classList.add("hidden"); }
+      };
+      document.getElementById("add-entry-btn").onclick = () => {
+        const amt = parseFloat(amountInput.value); if (!amt) return;
+        const protein = food.unit === "per100g" ? round1((food.proteinPer100g / 100) * amt) : round1(food.proteinPerUnit * amt);
+        const time = new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+        if (!state.log[tk]) state.log[tk] = [];
+        state.log[tk].push({ food: sf, amount: amt, protein, time });
+        save(); state.selectedFood = ""; state.view = "main"; render();
+      };
+    }
+
+  } else if (state.view === "foods") {
+    const foodEntries = Object.entries(state.foods);
+    c.innerHTML = `<div class="card"><p class="card-label">מאכלים שמורים</p>
+      ${foodEntries.length === 0 ? '<p class="empty-text">אין מאכלים שמורים</p>' :
+        foodEntries.map(([name, f]) => {
+          if (state.editingFood === name) {
+            const val = f.unit === "per100g" ? f.proteinPer100g : f.proteinPerUnit;
+            return `<div class="log-entry"><div style="display:flex;gap:6px;align-items:center;width:100%"><input type="number" id="edit-val" value="${val}" style="flex:1"><button class="btn-icon" id="save-edit">✓</button><button class="btn-icon" id="cancel-edit">✕</button></div></div>`;
+          }
+          const detail = f.unit === "per100g" ? `${f.proteinPer100g}g/100g` : `${f.proteinPerUnit}g/יחידה`;
+          return `<div class="log-entry"><div class="log-left"><span class="log-food">${name}</span><span class="log-detail">${detail}</span></div><div style="display:flex;gap:4px"><button class="btn-icon edit-food-btn" data-name="${name}">✏️</button><button class="btn-icon del-food-btn" data-name="${name}">🗑️</button></div></div>`;
+        }).join("")}
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="btn-primary" id="go-add-food3">➕ מאכל חדש</button><button class="btn-outline" id="back-foods">חזרה</button></div></div>`;
+    document.getElementById("go-add-food3").onclick = () => { state.view = "addFood"; render(); };
+    document.getElementById("back-foods").onclick = () => { state.view = "main"; render(); };
+    if (state.editingFood) {
+      document.getElementById("save-edit").onclick = () => { const v = parseFloat(document.getElementById("edit-val").value); if (v) { const f = state.foods[state.editingFood]; if (f.unit === "per100g") f.proteinPer100g = v; else f.proteinPerUnit = v; save(); } state.editingFood = null; render(); };
+      document.getElementById("cancel-edit").onclick = () => { state.editingFood = null; render(); };
+    }
+    c.querySelectorAll(".edit-food-btn").forEach(btn => { btn.onclick = () => { state.editingFood = btn.dataset.name; render(); }; });
+    c.querySelectorAll(".del-food-btn").forEach(btn => { btn.onclick = () => { const name = btn.dataset.name; showConfirm(`למחוק את "${name}" מהרשימה?`, () => { delete state.foods[name]; save(); render(); }); }; });
+
+  } else if (state.view === "history") {
+    const days = Object.keys(state.log).filter(d => d !== tk).sort((a, b) => b.localeCompare(a)).slice(0, 14);
+    c.innerHTML = `<button class="btn-back" id="back-history">חזרה</button>
+      <div class="card"><p class="card-label">ימים אחרונים</p>
+      ${days.length === 0 ? '<p class="empty-text">אין נתונים מימים קודמים</p>' :
+        days.map(day => {
+          const ents = state.log[day] || [];
+          const tot = round1(ents.reduce((s, e) => s + e.protein, 0));
+          const hitMin = range && tot >= range.min; const hitMax = range && tot > range.max;
+          const barW = range ? Math.min((tot / range.max) * 100, 100) : 0;
+          const barC = hitMax ? "#e74c3c" : hitMin ? "#1a9a6f" : "#c8ece0";
+          const numC = hitMax ? "#e74c3c" : hitMin ? "#1a9a6f" : "#999";
+          return `<div class="history-day"><div class="history-day-header"><span class="history-date">${formatDate(day)}</span><span class="history-total" style="color:${numC}">${tot}g</span></div>${range ? `<div class="history-bar-bg"><div class="history-bar-fill" style="width:${barW}%;background:${barC}"></div></div>` : ""}<div class="history-items">${ents.map(e => `<span class="history-item">${e.food} (${e.protein}g)</span>`).join("")}</div></div>`;
+        }).join("")}
+      </div>`;
+    document.getElementById("back-history").onclick = () => { state.view = "main"; render(); };
+  }
+}
+
+// Init
+async function init() {
+  await loadFromFirestore();
+  render();
+}
+init();
+</script>
+</body>
+</html>
